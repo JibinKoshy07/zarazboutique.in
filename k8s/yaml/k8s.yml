@@ -35,6 +35,11 @@ data:
   PAYMENT_CARD_ENABLED: "true"
   PAYMENT_UPI_VPA: "zarazboutique@upi"
   CONTACT_FORM_EMAIL: "support@zarazboutique.in"
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+  SMTP_SECURE: "false"
+  MAIL_FROM: "Zaraz Boutique <orders@zarazboutique.in>"
+  ORDER_NOTIFICATION_EMAIL: "jibinkoshy07@gmail.com"
   SHIPPING_FLAT_RATE: "0"
   SHIPPING_FREE_ABOVE: "0"
   RATE_LIMIT_MAX: "300"
@@ -143,6 +148,8 @@ spec:
             - { name: DB_PASSWORD, valueFrom: { secretKeyRef: { name: zaraz-secrets, key: DB_PASSWORD } } }
             - { name: JWT_SECRET, valueFrom: { secretKeyRef: { name: zaraz-secrets, key: JWT_SECRET } } }
             - { name: ADMIN_PASSWORD, valueFrom: { secretKeyRef: { name: zaraz-secrets, key: ADMIN_PASSWORD } } }
+            - { name: SMTP_USER, valueFrom: { secretKeyRef: { name: zaraz-secrets, key: SMTP_USER } } }
+            - { name: SMTP_PASS, valueFrom: { secretKeyRef: { name: zaraz-secrets, key: SMTP_PASS } } }
           volumeMounts:
             - { name: uploads, mountPath: /app/uploads }
           startupProbe:

@@ -89,6 +89,21 @@ const env = {
     recipient: process.env.CONTACT_FORM_EMAIL || 'support@zarazboutique.in',
   },
 
+  mail: {
+    // SMTP is optional. With SMTP_HOST empty no mail is sent at all.
+    host: process.env.SMTP_HOST || '',
+    port: int(process.env.SMTP_PORT, 587),
+    // true for implicit TLS (port 465); leave false for STARTTLS (587).
+    secure: bool(process.env.SMTP_SECURE, false),
+    user: process.env.SMTP_USER || '',
+    password: process.env.SMTP_PASS || '',
+    from: process.env.MAIL_FROM || 'Zaraz Boutique <orders@zarazboutique.in>',
+    // Where new-order alerts land; defaults to the contact-form inbox.
+    orderNotifications: list(process.env.ORDER_NOTIFICATION_EMAIL, [
+      process.env.CONTACT_FORM_EMAIL || 'support@zarazboutique.in',
+    ]),
+  },
+
   rateLimit: {
     windowMs: int(process.env.RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000),
     max: int(process.env.RATE_LIMIT_MAX, 300),

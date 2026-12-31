@@ -6,6 +6,7 @@ const { round2 } = require('../../utils/helpers');
 const { getCartForCheckout, clearCartInTransaction } = require('../cart/cart.service');
 const { getOwnedAddressForOrder } = require('../addresses/address.service');
 const { getProvider, isValidMethod } = require('../../services/payment');
+const mailService = require('../../services/mailService');
 
 const STATUS_FLOW = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Out for Delivery', 'Delivered'];
 const TERMINAL_STATUSES = new Set(['Delivered', 'Cancelled', 'Returned']);
@@ -49,7 +50,7 @@ const placeOrder = async (userId, { addressId, paymentMethod, notes }) => {
   if (!isValidMethod(paymentMethod)) throw badRequest('Select a valid payment method');
   const provider = getProvider();
 
-  return withTransaction(async (client) => {
+  const result = await withTransaction(async (client) => {
     const cart = await getCartForCheckout(client, userId);
     const address = await getOwnedAddressForOrder(client, userId, addressId);
 
@@ -146,6 +147,13 @@ const placeOrder = async (userId, { addressId, paymentMethod, notes }) => {
     }));
     return { order: toOrder(order, orderItems), payment: intent };
   });
+
+  // Fire-and-forget: a mail outage must never fail an order that is already placed.
+  mailService
+    .sendOrderNotification(result.order)
+    .catch((err) => console.warn(`[mail] order notification failed: ${err.message}`));
+
+  return result;
 };
 
 const listUserOrders = async (userId, { status } = {}) => {

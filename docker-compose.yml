@@ -83,6 +83,15 @@ services:
       PAYMENT_CARD_ENABLED: ${PAYMENT_CARD_ENABLED:-true}
       PAYMENT_UPI_VPA: ${PAYMENT_UPI_VPA:-zarazboutique@upi}
 
+      # Optional SMTP for new-order alerts. Blank SMTP_HOST disables mail.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-Zaraz Boutique <orders@zarazboutique.in>}
+      ORDER_NOTIFICATION_EMAIL: ${ORDER_NOTIFICATION_EMAIL:-jibinkoshy07@gmail.com}
+
       CONTACT_FORM_EMAIL: ${CONTACT_FORM_EMAIL:-support@zarazboutique.in}
       SHIPPING_FLAT_RATE: ${SHIPPING_FLAT_RATE:-0}
       SHIPPING_FREE_ABOVE: ${SHIPPING_FREE_ABOVE:-0}

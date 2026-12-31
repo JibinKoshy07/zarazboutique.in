@@ -122,6 +122,22 @@ sandbox URL) — a hardcoded URL breaks local dev whenever sandbox code is pulle
   made "Add category"/"Add product" fail with a 400 whenever a text field was
   left empty. The service layer already coalesces `payload.x || null`.
 
+## Email (new-order notifications)
+- All SMTP config is env-only: `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_SECURE`
+  (`false` for STARTTLS, `true` for 465), `SMTP_USER`, `SMTP_PASS`,
+  `MAIL_FROM`, and `ORDER_NOTIFICATION_EMAIL` (comma-separated inboxes; falls
+  back to `CONTACT_FORM_EMAIL`). Compose, `.env.example` and the k8s ConfigMap
+  carry the non-secret ones; `SMTP_USER`/`SMTP_PASS` are k8s Secret keys.
+- `backend/src/services/mailService.js` wraps nodemailer and builds the
+  transport lazily. Blank `SMTP_HOST` disables mail entirely — the API behaves
+  exactly as before, so no local setup is required.
+- `placeOrder` sends the alert **after** the transaction commits and does not
+  await it. A mail outage must never fail an order that is already placed; it
+  only logs `[mail] order notification failed: …`.
+- Gmail requires an App Password (2FA → App passwords); the account password is
+  rejected. Keep `MAIL_FROM` on the same mailbox as `SMTP_USER` or Gmail will
+  rewrite/flag the sender.
+
 ## Testing locally (this sandbox)
 - Run the API on the sandbox port (e.g. `PORT=12001 node src/index.js`) with a
   local Postgres; the sandbox proxy forwards `/api` to it.
