@@ -22,8 +22,6 @@ data:
   ADMIN_EMAIL: "admin@zarazboutique.in"
   ADMIN_NAME: "Store Admin"
   JWT_EXPIRES_IN: "7d"
-  ADMIN_EMAIL: "admin@zarazboutique.in"
-  ADMIN_NAME: "Store Admin"
   SEED_ON_START: "true"
   STORAGE_DRIVER: "local"
   UPLOAD_DIR: "/app/uploads"
@@ -85,9 +83,18 @@ spec:
     metadata:
       labels: { app: db }
     spec:
+      # postgres:16-alpine runs as uid/gid 70, and k3s's default AppArmor
+      # profile blocks initdb on the mounted volume, so the container needs an
+      # unconfined profile.
+      securityContext:
+        runAsUser: 70
+        runAsGroup: 70
       containers:
         - name: postgres
           image: postgres:16-alpine
+          securityContext:
+            appArmorProfile:
+              type: Unconfined
           ports:
             - containerPort: 5432
           env:
